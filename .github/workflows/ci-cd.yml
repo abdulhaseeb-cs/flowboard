@@ -71,6 +71,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check the Docker Hub secrets exist
+        env:
+          DOCKER_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKER_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          missing=0
+          [ -n "$DOCKER_USER" ] || { echo "::error::DOCKERHUB_USERNAME is empty or missing"; missing=1; }
+          [ -n "$DOCKER_TOKEN" ] || { echo "::error::DOCKERHUB_TOKEN is empty or missing"; missing=1; }
+          exit $missing
       - uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -95,7 +104,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Deploy
-        shell: powershell
+        # cmd, because Windows blocks the temporary .ps1 file a PowerShell step creates
+        shell: cmd
         env:
           DOCKER_USER: ${{ secrets.DOCKERHUB_USERNAME }}
-        run: powershell -ExecutionPolicy Bypass -File scripts/k8s-deploy.ps1 -DockerUser $env:DOCKER_USER -Tag ${{ github.sha }}
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\k8s-deploy.ps1 -DockerUser %DOCKER_USER% -Tag ${{ github.sha }}
