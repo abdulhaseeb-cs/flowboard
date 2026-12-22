@@ -6,7 +6,7 @@ can prove real-time collaboration: what A does appears on B's screen live.
 
 Environment variables
 ---------------------
-BASE_URL             App under test, e.g. http://<alb-dns-name>   (default http://localhost)
+BASE_URL             App under test, e.g. http://localhost:8080   (default http://localhost)
 HEADLESS             "1" (default) headless Chrome, "0" to watch the browsers
 SELENIUM_REMOTE_URL  Use a Selenium Grid, e.g. http://selenium:4444/wd/hub
 CHROME_BINARY        Optional path to Chrome/Chromium

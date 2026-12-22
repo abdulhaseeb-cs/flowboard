@@ -84,7 +84,7 @@ Three **named volumes**:
 
 | Volume | Mounted in | Holds |
 |---|---|---|
-| `flowboard_pgdata` | db `/var/lib/postgresql/data` | all relational data |
+| `flowboard_db_data` | db `/var/lib/postgresql/data` | all relational data |
 | `flowboard_redisdata` | redis `/data` | Redis append-only file |
 | `flowboard_uploads` | **both** api replicas `/app/uploads` | task attachments — **shared** |
 

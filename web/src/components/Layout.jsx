@@ -38,9 +38,7 @@ export default function Layout() {
             {connected ? 'Live' : 'Reconnecting…'}
           </div>
           {server && (
-            <div className="served" title="Which EC2 instance / container served this page">
-              <span>Instance</span><code id="instance-id">{server.instanceId}</code>
-              <span>AZ</span><code id="az-id">{server.availabilityZone}</code>
+            <div className="served" title="Which API container answered">
               <span>Container</span><code id="container-id">{server.container}</code>
             </div>
           )}

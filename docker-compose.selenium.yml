@@ -1,11 +1,11 @@
 # =====================================================================
 # Selenium test stack (optional) — browser AND tests run in containers.
 #
-# Test the local stack (on the EC2 instance, after `docker compose up -d`):
+# Test the local stack (after `docker compose up -d`):
 #   docker compose -f docker-compose.yml -f docker-compose.selenium.yml run --rm tests
 #
-# Test the deployed app through the AWS Load Balancer:
-#   BASE_URL=http://<alb-dns-name> docker compose -f docker-compose.yml -f docker-compose.selenium.yml run --rm tests
+# Test another address, e.g. the Kubernetes deployment:
+#   BASE_URL=http://host.docker.internal:8080 docker compose -f docker-compose.yml -f docker-compose.selenium.yml run --rm tests
 #
 # Watch both browsers live: http://<host>:7900  (noVNC, password: secret)
 # =====================================================================

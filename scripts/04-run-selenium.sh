@@ -2,7 +2,7 @@
 # =====================================================================
 # Task 6 — run the Selenium end-to-end tests
 #   bash scripts/04-run-selenium.sh                          # local stack, browsers in Docker
-#   bash scripts/04-run-selenium.sh http://<alb-dns-name>    # the deployed app via the ALB
+#   bash scripts/04-run-selenium.sh http://host.docker.internal:8080   # the Kubernetes app
 #   MODE=local bash scripts/04-run-selenium.sh http://...    # use local Python + Chrome
 # Output: tests/selenium/reports/selenium-report.html + tests/selenium/screenshots/*.png
 # =====================================================================

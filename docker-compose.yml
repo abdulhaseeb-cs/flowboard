@@ -108,7 +108,9 @@ services:
   # Data tier
   # ------------------------------------------------------------------
   db:
-    image: postgres:16-alpine
+    build:
+      context: ./db
+    image: flowboard-db:${APP_VERSION:-1.0.0}
     container_name: flowboard-db
     environment:
       POSTGRES_DB: ${DB_NAME:-flowboard}
@@ -116,7 +118,6 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./db/init:/docker-entrypoint-initdb.d:ro   # schema; runs only on an empty volume
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -158,7 +159,7 @@ networks:
 
 volumes:
   pgdata:
-    name: flowboard_pgdata
+    name: flowboard_db_data
   redisdata:
     name: flowboard_redisdata
   uploads:

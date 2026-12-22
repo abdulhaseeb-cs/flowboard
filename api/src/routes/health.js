@@ -14,10 +14,10 @@ const info = () => ({
   time: new Date().toISOString(),
 });
 
-// Liveness — is this Node process alive? (Docker HEALTHCHECK)
+// Liveness — is this Node process alive? (Docker HEALTHCHECK, Kubernetes liveness probe)
 router.get('/live', (_req, res) => res.json({ status: 'ok' }));
 
-// Readiness — can we serve real traffic? (AWS Target Group health check)
+// Readiness — can we serve real traffic? (Kubernetes readiness probe)
 // 200 only when PostgreSQL AND Redis respond. Worker status is informational.
 router.get('/', async (_req, res) => {
   const checks = { database: 'down', redis: 'down', worker: 'unknown' };

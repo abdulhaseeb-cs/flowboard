@@ -1,5 +1,5 @@
 // All configuration comes from environment variables (12-factor), so the SAME
-// image runs locally, in Docker Compose and on every EC2 instance.
+// image runs locally, in Docker Compose and on Kubernetes.
 const os = require('os');
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -40,7 +40,7 @@ module.exports = {
   // Serve the built frontend directly (only for running WITHOUT Docker/Nginx)
   staticDir: process.env.STATIC_DIR || '',
 
-  // Shown in the UI so you can SEE which EC2 instance / container answered
+  // Shown in the UI so you can SEE which container / pod answered
   instance: {
     id: process.env.INSTANCE_ID || 'local',
     az: process.env.AVAILABILITY_ZONE || 'n/a',

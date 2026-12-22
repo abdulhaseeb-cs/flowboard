@@ -24,7 +24,7 @@ wait_healthy() {   # wait_healthy <service>
 
 section "Volumes used by the stack"
 run "docker volume ls | grep -E 'DRIVER|flowboard'"
-run "docker volume inspect flowboard_pgdata --format 'Name={{.Name}}  Mountpoint={{.Mountpoint}}'"
+run "docker volume inspect flowboard_db_data --format 'Name={{.Name}}  Mountpoint={{.Mountpoint}}'"
 
 # ---------------------------------------------------------------------
 section "PART A — PostgreSQL data survives deleting the container"
@@ -40,7 +40,7 @@ NEW_ID=$(docker compose ps -q db | cut -c1-12)
 AFTER=$(sql "SELECT COUNT(*) FROM users;")
 FOUND=$(sql "SELECT COUNT(*) FROM users WHERE email = 'persist-$STAMP@check.local';")
 echo "Users AFTER : $AFTER   (NEW db container $NEW_ID)   marker row found: $FOUND"
-[[ "$BEFORE" == "$AFTER" && "$FOUND" == "1" ]] && echo "✅ PostgreSQL data persisted in flowboard_pgdata" || { echo "❌ data lost"; exit 1; }
+[[ "$BEFORE" == "$AFTER" && "$FOUND" == "1" ]] && echo "✅ PostgreSQL data persisted in flowboard_db_data" || { echo "❌ data lost"; exit 1; }
 sql "DELETE FROM users WHERE email = 'persist-$STAMP@check.local';" >/dev/null
 
 # ---------------------------------------------------------------------

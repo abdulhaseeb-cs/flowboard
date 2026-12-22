@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: nginx
+          image: flowboard-web
+          env:
+            - name: API_HOST     # Nginx's resolver needs the full service name
+              value: api.flowboard.svc.cluster.local
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet: { path: /nginx-health, port: 80 }
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  type: LoadBalancer             # Docker Desktop publishes it on this PC
+  selector: { app: web }
+  ports:
+    - port: 8080                 # 8080 so it can run next to Docker Compose on 80
+      targetPort: 80

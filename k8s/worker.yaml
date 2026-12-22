@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: worker }
+  template:
+    metadata:
+      labels: { app: worker }
+    spec:
+      containers:
+        - name: worker
+          image: flowboard-api
+          command: [node, src/worker.js]
+          envFrom:
+            - configMapRef: { name: flowboard-config }
+            - secretRef: { name: flowboard-secrets }
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom: { secretKeyRef: { name: flowboard-secrets, key: REDIS_PASSWORD } }
+            - name: REDIS_URL
+              value: redis://:$(REDIS_PASSWORD)@redis:6379
+          resources:
+            limits: { memory: 192Mi }

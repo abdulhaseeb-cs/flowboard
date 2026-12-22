@@ -23,7 +23,10 @@ LABEL org.opencontainers.image.title="flowboard-web" \
       org.opencontainers.image.version="1.0.0"
 
 RUN rm -f /etc/nginx/conf.d/default.conf
-COPY nginx.conf /etc/nginx/conf.d/flowboard.conf
+# Rendered to /etc/nginx/conf.d/flowboard.conf when the container starts
+COPY nginx.conf /etc/nginx/templates/flowboard.conf.template
+ENV API_HOST=api \
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 80

@@ -2,7 +2,7 @@
 FlowBoard end-to-end tests — Selenium WebDriver + pytest.
 
 The steps run IN ORDER and tell one story against the deployed app
-(through the AWS Load Balancer):
+(Docker Compose or Kubernetes):
 
   01  app loads and the login form is shown
   02  /api/health reports database + redis up
@@ -19,9 +19,9 @@ The steps run IN ORDER and tell one story against the deployed app
   12  REAL-TIME: A moves the task to Review -> B sees it move
   13  A assigns a task to B -> B gets a live notification
   14  analytics page shows the numbers
-  15  sample which EC2 instances answered /api/health
+  15  sample which API replicas answered /api/health
 
-Run:  BASE_URL=http://<alb-dns-name> pytest
+Run:  BASE_URL=http://localhost pytest
 """
 import json
 import pathlib
@@ -100,7 +100,7 @@ def test_02_health_endpoint(driver, base_url):
     driver.get(f"{base_url}/api/health")
     data = json.loads(driver.find_element(By.TAG_NAME, "body").text)
     print(f"\nHealth: {data['status']} db={data['database']} redis={data['redis']} worker={data['worker']} instance={data['instanceId']}")
-    assert data["status"] == "ok" and data["database"] == "up" and data["redis"] == "up"
+    assert data["status"] == "200" and data["database"] == "up" and data["redis"] == "up"
 
 
 def test_03_invalid_login_shows_error(driver, base_url):
@@ -192,23 +192,7 @@ def test_09_drag_and_drop_persists(driver, ctx):
     evidence(driver, "04_after_drag")
 
 
-def pin_to_same_instance(source, target, base_url):
-    """Each EC2 instance has its OWN database, and the ALB uses a stickiness cookie
-    (AWSALB) to keep a browser on one instance. Give browser B the same cookie as
-    browser A so both users work on the same instance — like two teammates on one
-    server. Locally (no ALB) there is no such cookie and this does nothing."""
-    target.get(base_url)
-    copied = 0
-    for c in source.get_cookies():
-        if c["name"].startswith("AWSALB"):
-            target.add_cookie({k: c[k] for k in ("name", "value", "path") if k in c})
-            copied += 1
-    if copied:
-        print(f"\nCopied {copied} ALB stickiness cookie(s) so both browsers use the same EC2 instance")
-
-
 def test_10_second_user_joins_with_invite_code(driver, driver_b, base_url, ctx):
-    pin_to_same_instance(driver, driver_b, base_url)
     register(driver_b, base_url, ctx["b"])
     visible(driver_b, "#join-code").send_keys(ctx["invite_code"])
     driver_b.find_element(By.ID, "join-btn").click()
@@ -267,12 +251,11 @@ def test_14_analytics(driver, ctx):
 
 
 def test_15_load_balancer_distribution(driver, base_url):
-    """Behind an ALB with 2 healthy instances you should see 2 instance IDs (stickiness off for API calls)."""
+    """Every request must be healthy; prints which API replica answered each one."""
     seen = {}
     for _ in range(12):
         driver.get(f"{base_url}/api/health")
         data = json.loads(driver.find_element(By.TAG_NAME, "body").text)
-        assert data["status"] == "ok"
-        key = f"{data['instanceId']} / {data['container']}"
-        seen[key] = seen.get(key, 0) + 1
-    print(f"\nResponses per instance/container: {seen}")
+        assert data["status"] == "200"
+        seen[data["container"]] = seen.get(data["container"], 0) + 1
+    print(f"\nResponses per API replica: {seen}")

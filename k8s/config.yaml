@@ -1,0 +1,17 @@
+# Non-secret settings. Passwords are in the "flowboard-secrets" Secret,
+# which scripts/k8s-deploy.ps1 creates (it is never committed to git).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flowboard-config
+data:
+  NODE_ENV: production
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_NAME: flowboard
+  DB_USER: flowboard
+  JWT_EXPIRES_IN: 12h
+  AUTH_RATE_LIMIT: "30"
+  AUTH_RATE_WINDOW_SEC: "900"
+  MAX_UPLOAD_MB: "10"
+  WORKER_INTERVAL_MS: "30000"
